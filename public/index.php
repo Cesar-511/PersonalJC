@@ -52,6 +52,10 @@ $router->get('/personal/nueva', [PersonalController::class, 'nueva']);
 
 // Seguimiento del curso de Laravel (tutor y personal)
 $router->get('/curso', [CursoController::class, 'index']);
+$router->get('/api/curso/progreso', [CursoController::class, 'progreso']);
+$router->post('/api/curso/clase', [CursoController::class, 'clase']);
+$router->post('/api/curso/importar', [CursoController::class, 'importar']);
+$router->post('/api/curso/reiniciar', [CursoController::class, 'reiniciar']);
 
 // Perfil (todos los roles)
 $router->get('/perfil', [PerfilController::class, 'perfil']);

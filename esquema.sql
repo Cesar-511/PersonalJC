@@ -109,6 +109,18 @@ CREATE TABLE `partes` (
 -- Table structure for table `personal_tareas`
 --
 
+DROP TABLE IF EXISTS `curso_progreso`;
+CREATE TABLE `curso_progreso` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `persona_id` int unsigned NOT NULL COMMENT 'cuenta (tutores.id) dueña del progreso',
+  `curso` varchar(50) COLLATE utf8mb4_unicode_ci NOT NULL COMMENT 'clave del curso, ej. cashtrackr',
+  `clase` int unsigned NOT NULL COMMENT 'numero de la clase',
+  `creado_en` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_curso_clase` (`persona_id`,`curso`,`clase`),
+  CONSTRAINT `curso_progreso_ibfk_1` FOREIGN KEY (`persona_id`) REFERENCES `tutores` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 DROP TABLE IF EXISTS `personal_partes`;
 DROP TABLE IF EXISTS `personal_tareas`;
 CREATE TABLE `personal_tareas` (

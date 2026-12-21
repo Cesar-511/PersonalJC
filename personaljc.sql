@@ -153,6 +153,17 @@ CREATE TABLE personal_partes (
   FOREIGN KEY (tarea_id) REFERENCES personal_tareas(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
+-- Seguimiento de cursos (/curso): una fila por clase vista y por cuenta
+CREATE TABLE curso_progreso (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  persona_id INT UNSIGNED NOT NULL COMMENT 'cuenta (tutores.id) dueña del progreso',
+  curso VARCHAR(50) NOT NULL COMMENT 'clave del curso, ej. cashtrackr',
+  clase INT UNSIGNED NOT NULL COMMENT 'numero de la clase',
+  creado_en DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_curso_clase (persona_id, curso, clase),
+  FOREIGN KEY (persona_id) REFERENCES tutores(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
 -- Materias oficiales del currículo de colegios y escuelas de Bolivia (SEP)
 INSERT INTO materias (tutor_id, nombre, campo, nivel_escolar, color, es_base) VALUES
   (NULL, 'Matemática', 'Ciencia, Tecnología y Producción', 'Primaria y Secundaria', '#2563eb', 1),

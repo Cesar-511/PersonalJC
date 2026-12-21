@@ -1,3 +1,4 @@
+import { get, post, toast } from './modules/comun.js';
 import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
 
 // Seguimiento del curso: marca clases vistas y calcula el avance (se guarda en localStorage)
@@ -32,8 +33,28 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     return h ? `${h} h ${String(m).padStart(2, '0')} min` : `${m} min`;
   };
 
+  // localStorage queda solo como copia de respaldo; la fuente de verdad es el servidor
   function guardar() {
     try { localStorage.setItem(LLAVE_VISTAS, JSON.stringify([...hechas])); } catch (e) { /* ignorar */ }
+  }
+
+  async function cargarDelServidor() {
+    try {
+      const local = [...hechas];
+      const r = await get(`/api/curso/progreso?curso=${encodeURIComponent(CURSO_CLAVE)}`);
+      if (!Array.isArray(r.clases)) throw new Error('respuesta');
+      hechas = new Set(r.clases);
+      // Lo que solo estaba en este navegador se sube al servidor (se une, no se pierde nada)
+      const nuevas = local.filter((n) => !hechas.has(n));
+      if (nuevas.length) {
+        const u = await post('/api/curso/importar', { curso: CURSO_CLAVE, clases: nuevas });
+        if (u.ok && Array.isArray(u.clases)) hechas = new Set(u.clases);
+      }
+      guardar();
+      render();
+    } catch (e) {
+      toast('No se pudo cargar tu avance del servidor.', true);
+    }
   }
 
   function el(etiqueta, clase, texto) {
@@ -117,9 +138,13 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
   app.addEventListener('change', (e) => {
     const n = +e.target.dataset.n;
     if (!n) return;
-    if (e.target.checked) hechas.add(n); else hechas.delete(n);
+    const vista1 = e.target.checked;
+    if (vista1) hechas.add(n); else hechas.delete(n);
     guardar();
     actualizar();
+    post('/api/curso/clase', { curso: CURSO_CLAVE, clase: n, vista: vista1 ? '1' : '0' }).then((r) => {
+      if (!r.ok) toast('No se guardó en el servidor. Revisa tu conexión.', true);
+    });
   });
 
   botonesVista.forEach((b) => {
@@ -137,6 +162,9 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
       hechas.clear();
       guardar();
       render();
+      post('/api/curso/reiniciar', { curso: CURSO_CLAVE }).then((r) => {
+        if (!r.ok) toast('No se pudo reiniciar en el servidor.', true);
+      });
       btnReiniciar.textContent = 'Reiniciar';
       delete btnReiniciar.dataset.armado;
       return;
@@ -187,4 +215,5 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
   });
 
   render();
+  cargarDelServidor();
 })();
