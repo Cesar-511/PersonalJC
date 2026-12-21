@@ -106,7 +106,8 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
       if (hechas.has(c[0])) { cuenta++; visto += segundos(c[2]); }
     });
     const pct = Math.round((cuenta / clases.length) * 100);
-    elStats.textContent = `${cuenta} de ${clases.length} clases · ${fmt(visto)} vistas de ${fmt(total)} · ${pct}%`;
+    const falta = total - visto;
+    elStats.textContent = `${cuenta} de ${clases.length} clases · ${fmt(visto)} vistas de ${fmt(total)} · ${falta > 0 ? `faltan ${fmt(falta)}` : '¡curso completo!'} · ${pct}%`;
     elRelleno.style.width = `${(cuenta / clases.length) * 100}%`;
     elBarra.setAttribute('aria-valuenow', String(pct));
 
