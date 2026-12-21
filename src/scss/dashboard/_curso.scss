@@ -1,0 +1,187 @@
+@use 'base/mixins' as m;
+
+// Seguimiento del curso de Laravel (vista /curso)
+.curso {
+  .curso-resumen {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+  }
+
+  .curso-stats {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 1.4rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .curso-barra {
+    height: 0.9rem;
+    background: var(--surface-hover);
+    border-radius: 99px;
+    overflow: hidden;
+
+    i {
+      display: block;
+      height: 100%;
+      width: 0;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+  }
+
+  .curso-herramientas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+}
+
+#curso-app {
+  display: grid;
+  gap: 1.2rem;
+}
+
+.curso-seccion {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+
+  &.completa {
+    border-color: var(--success);
+  }
+
+  .curso-seccion-cab {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+    padding: 1rem 1.4rem;
+
+    b {
+      display: block;
+      font-size: 1.25rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    span {
+      font-size: 1.45rem;
+      font-weight: 600;
+    }
+
+    small {
+      display: block;
+      margin-top: 0.2rem;
+      opacity: 0.85;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &.completa .curso-seccion-cab {
+    background: var(--success-soft);
+    color: var(--success-text);
+  }
+
+  input[type='checkbox'] {
+    width: 1.8rem;
+    height: 1.8rem;
+    margin: 0;
+    flex: none;
+    cursor: pointer;
+    accent-color: var(--accent);
+  }
+
+  label {
+    cursor: pointer;
+  }
+
+  .curso-num {
+    font-weight: 700;
+    min-width: 2.4em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .curso-dur {
+    color: var(--text-muted);
+    font-size: 1.3rem;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+// Vista en lista: una clase por fila
+.curso-lista .curso-clase {
+  display: grid;
+  grid-template-columns: auto 2.4em 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.7rem 1.4rem;
+  border-top: 1px solid var(--border);
+  font-size: 1.45rem;
+
+  &:nth-of-type(even) {
+    background: var(--surface-muted);
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &.hecha .curso-titulo {
+    text-decoration: line-through;
+    opacity: 0.6;
+  }
+}
+
+// Vista compacta: solo número y duración, el título sale al pasar el ratón
+.curso-compacta .curso-seccion {
+  display: grid;
+  grid-template-columns: 1fr;
+
+  @include m.tablet {
+    grid-template-columns: 24rem 1fr;
+  }
+
+  .curso-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 0.6rem;
+    padding: 1rem 1.2rem;
+  }
+
+  .curso-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: var(--radius-sm);
+    background: var(--surface-hover);
+    font-size: 1.35rem;
+
+    &.hecha {
+      background: var(--accent-soft);
+      outline: 1px solid var(--accent);
+    }
+  }
+}
+
+#curso-tip {
+  position: fixed;
+  z-index: 60;
+  max-width: 32rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--text);
+  color: var(--bg);
+  font-size: 1.3rem;
+  pointer-events: none;
+  box-shadow: var(--shadow-md);
+
+  &[hidden] {
+    display: none;
+  }
+}
