@@ -22,6 +22,18 @@ class CursoProgreso extends ActiveRecord
         return $salida;
     }
 
+    /** Última clase marcada (la más reciente por fecha de marcado), o 0 si no hay ninguna. */
+    public static function ultimaDe(int $persona, string $curso): int
+    {
+        $curso = self::$db->escape_string($curso);
+        $r = self::$db->query("SELECT clase FROM curso_progreso WHERE persona_id = {$persona} AND curso = '{$curso}' ORDER BY creado_en DESC, id DESC LIMIT 1");
+        $fila = $r ? $r->fetch_assoc() : null;
+        if ($r) {
+            $r->free();
+        }
+        return $fila ? (int) $fila['clase'] : 0;
+    }
+
     public static function marcar(int $persona, string $curso, int $clase, bool $vista): bool
     {
         $curso = self::$db->escape_string($curso);

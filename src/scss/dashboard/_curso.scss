@@ -134,6 +134,12 @@
     text-decoration: line-through;
     opacity: 0.6;
   }
+
+  // Última clase marcada: aquí se retoma el curso
+  &.ultima {
+    box-shadow: inset 0.4rem 0 0 var(--accent);
+    scroll-margin-block: 8rem;
+  }
 }
 
 // Vista compacta: solo número y duración, el título sale al pasar el ratón
@@ -165,6 +171,11 @@
     &.hecha {
       background: var(--accent-soft);
       outline: 1px solid var(--accent);
+    }
+
+    &.ultima {
+      outline: 3px solid var(--accent);
+      outline-offset: 1px;
     }
   }
 }

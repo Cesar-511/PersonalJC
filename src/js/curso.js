@@ -17,6 +17,7 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
   const LLAVE_VISTA = `${CURSO_CLAVE}-vista`;
 
   let hechas = new Set();
+  let ultima = 0; // última clase marcada (viene del servidor, igual en todos los dispositivos)
   let vista = 'lista';
   try {
     vista = localStorage.getItem(LLAVE_VISTA) || 'lista';
@@ -39,10 +40,21 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
       const json = await r.json();
       if (!r.ok || !Array.isArray(json.clases)) throw new Error('respuesta');
       hechas = new Set(json.clases);
+      ultima = hechas.has(+json.ultima) ? +json.ultima : 0;
       render();
+      irALaUltima();
     } catch (e) {
       toast('No se pudo cargar tu avance del servidor.', true);
     }
+  }
+
+  // Lleva la pantalla a la última clase marcada (solo al abrir o recargar la página)
+  function irALaUltima() {
+    if (!ultima) return;
+    const destino = app.querySelector(`label[data-n="${ultima}"]`);
+    if (!destino) return;
+    // Espera a que el navegador termine de acomodar la página antes de desplazarse
+    requestAnimationFrame(() => destino.scrollIntoView({ block: 'center', behavior: 'smooth' }));
   }
 
   function el(etiqueta, clase, texto) {
@@ -121,6 +133,7 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     });
     app.querySelectorAll('label[data-n]').forEach((l) => {
       l.classList.toggle('hecha', hechas.has(+l.dataset.n));
+      l.classList.toggle('ultima', +l.dataset.n === ultima);
     });
   }
 
@@ -128,12 +141,14 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     const n = +e.target.dataset.n;
     if (!n) return;
     const marcada = e.target.checked;
-    if (marcada) hechas.add(n); else hechas.delete(n);
+    const ultimaAntes = ultima;
+    if (marcada) { hechas.add(n); ultima = n; } else { hechas.delete(n); if (ultima === n) ultima = 0; }
     actualizar();
     const r = await post('/api/curso/clase', { curso: CURSO_CLAVE, clase: n, vista: marcada ? '1' : '0' });
     if (!r.ok) {
       // No quedó en el servidor: se deshace en pantalla para no mostrar algo falso
       if (marcada) hechas.delete(n); else hechas.add(n);
+      ultima = ultimaAntes;
       render();
       toast('No se guardó en el servidor. Revisa tu conexión.', true);
     }
@@ -154,7 +169,7 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
       btnReiniciar.textContent = 'Reiniciar';
       delete btnReiniciar.dataset.armado;
       post('/api/curso/reiniciar', { curso: CURSO_CLAVE }).then((r) => {
-        if (r.ok) { hechas.clear(); render(); } else toast('No se pudo reiniciar en el servidor.', true);
+        if (r.ok) { hechas.clear(); ultima = 0; render(); } else toast('No se pudo reiniciar en el servidor.', true);
       });
       return;
     }

@@ -57,7 +57,11 @@ class CursoController
     {
         self::exigirCuentaDeCurso();
         $curso = self::cursoValido(is_string($_GET['curso'] ?? null) ? $_GET['curso'] : '');
-        responderJson(['clases' => CursoProgreso::clasesDe((int) $_SESSION['id'], $curso)]);
+        $persona = (int) $_SESSION['id'];
+        responderJson([
+            'clases' => CursoProgreso::clasesDe($persona, $curso),
+            'ultima' => CursoProgreso::ultimaDe($persona, $curso),
+        ]);
     }
 
     // POST /api/curso/clase   curso, clase, vista (1|0)
