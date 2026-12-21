@@ -125,6 +125,10 @@ El menú tiene **Mis tareas**, **Nueva tarea** y **Perfil**. Es como un tutelado
 - **Eliminar** borra la tarea con sus partes (pide confirmación).
 - Tus tareas son solo tuyas: ninguna otra cuenta puede verlas.
 
+### 4.2 Reto Tabata
+
+Menú **Reto Tabata** (cuentas Tutoría y Personal). Toca la miniatura para ver el video en la misma página y marca la casilla al terminar el día. El avance se guarda en la cuenta (tabla `curso_progreso`, curso `tabata`), así que se ve igual en cualquier navegador donde inicies sesión. El video extra no cuenta. Los videos se definen en `includes/tabata.php`.
+
 ## 5. Contraseña olvidada y bloqueo
 
 - **Tutor:** en la pantalla de acceso, **Olvidaste tu password**, escribe tu correo y abre el enlace que llega. El enlace **caduca a la hora**; si caduca, pide uno nuevo.

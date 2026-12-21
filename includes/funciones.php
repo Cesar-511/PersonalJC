@@ -106,14 +106,17 @@ function enviarCabecerasSeguridad(): void
             . "script-src 'self' 'unsafe-inline' 'unsafe-eval' http://localhost:5173 ws://localhost:5173 https://cdn.jsdelivr.net; "
             . "style-src 'self' 'unsafe-inline' http://localhost:5173 https://fonts.googleapis.com; "
             . "font-src 'self' data: https://fonts.gstatic.com; "
-            . "connect-src 'self' ws://localhost:5173 http://localhost:5173;";
+            . "connect-src 'self' ws://localhost:5173 http://localhost:5173; "
+            . "frame-src https://www.youtube-nocookie.com; "
+            . "img-src 'self' data: https://i.ytimg.com;";
     } else {
         $csp = "default-src 'self'; "
             . "script-src 'self' 'nonce-" . cspNonce() . "'; "
             . "style-src 'self' https://fonts.googleapis.com; "
             . "font-src 'self' data: https://fonts.gstatic.com; "
-            . "img-src 'self' data:; "
+            . "img-src 'self' data: https://i.ytimg.com; "
             . "connect-src 'self'; "
+            . "frame-src https://www.youtube-nocookie.com; "
             . "object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none';";
     }
     header('Content-Security-Policy: ' . $csp);

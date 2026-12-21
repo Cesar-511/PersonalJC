@@ -12,6 +12,7 @@ use Controllers\TareaController;
 use Controllers\ParteController;
 use Controllers\PersonalController;
 use Controllers\CursoController;
+use Controllers\TabataController;
 use MVC\Router;
 
 $router = new Router();
@@ -56,6 +57,11 @@ $router->get('/api/curso/progreso', [CursoController::class, 'progreso']);
 $router->post('/api/curso/clase', [CursoController::class, 'clase']);
 $router->post('/api/curso/importar', [CursoController::class, 'importar']);
 $router->post('/api/curso/reiniciar', [CursoController::class, 'reiniciar']);
+
+// Reto Tabata (tutor y personal); el avance usa /api/curso/* con curso=tabata
+foreach (array_keys(require __DIR__ . '/../includes/retos.php') as $reto) {
+    $router->get("/{$reto}", [TabataController::class, 'index']);
+}
 
 // Perfil (todos los roles)
 $router->get('/perfil', [PerfilController::class, 'perfil']);
