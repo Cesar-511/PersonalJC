@@ -109,5 +109,21 @@ $router->post('/api/materia', [MateriaController::class, 'crear']);
 $router->post('/api/materia/actualizar', [MateriaController::class, 'actualizar']);
 $router->post('/api/materia/eliminar', [MateriaController::class, 'eliminar']);
 
+// Tutor y personal: al abrir la página, y en la primera carga de cada día, se va al reto que toca hoy
+$ruta = strtok($_SERVER['REQUEST_URI'], '?');
+if (
+    isset($_SESSION['login']) && ($_SESSION['rol'] ?? '') !== 'tutelado'
+    && $_SERVER['REQUEST_METHOD'] === 'GET' && isset($router->getRoutes[$ruta])
+    && !str_starts_with($ruta, '/api/') && $ruta !== '/logout'
+) {
+    $hoy = (new DateTime('now', new DateTimeZone('America/La_Paz')))->format('Y-m-d');
+    $primeraDelDia = ($_SESSION['dia_inicio'] ?? '') !== $hoy;
+    $_SESSION['dia_inicio'] = $hoy;
+    if ($ruta === '/' || ($primeraDelDia && $ruta !== rutaRetoHoy())) {
+        header('Location: ' . rutaRetoHoy());
+        exit;
+    }
+}
+
 // Comprueba y valida las rutas, que existan y les asigna las funciones del Controlador
 $router->comprobarRutas();
