@@ -11,6 +11,13 @@
                 <button type="button" class="chip-f" data-vista="lista">Lista</button>
                 <button type="button" class="chip-f" data-vista="compacta">Compacta</button>
             </div>
+            <div class="chips-filtro" role="group" aria-label="Filtrar por entendimiento">
+                <button type="button" class="chip-f activo" data-filtro="0">Todas</button>
+                <button type="button" class="chip-f" data-filtro="1">🔴 No entendí <span data-cuenta="1">0</span></button>
+                <button type="button" class="chip-f" data-filtro="2">🟡 Más o menos <span data-cuenta="2">0</span></button>
+                <button type="button" class="chip-f" data-filtro="3">🟢 Entendido <span data-cuenta="3">0</span></button>
+                <button type="button" class="chip-f" data-filtro="4">⭐ Me servirá <span data-cuenta="4">0</span></button>
+            </div>
             <button type="button" class="btn-link peligro" id="curso-reiniciar">Reiniciar</button>
         </div>
     </div>

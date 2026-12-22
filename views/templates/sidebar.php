@@ -23,6 +23,10 @@ $homeHref = $esTutorSidebar ? '/dashboard' : ($esPersonal ? '/personal' : '/mis-
 
     <nav class="sidebar-nav">
         <?php if ($esTutorSidebar || $esPersonal): ?>
+            <a class="<?= ($titulo === 'Curso Laravel') ? 'activo' : '' ?>" href="/curso">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
+                <span>Curso Laravel</span>
+            </a>
             <?php
             // Días de cada reto según el horario (includes/semana.php)
             $semanaSidebar = require __DIR__ . '/../../includes/semana.php';
@@ -76,10 +80,6 @@ $homeHref = $esTutorSidebar ? '/dashboard' : ($esPersonal ? '/personal' : '/mis-
             </a>
         <?php endif; ?>
         <?php if ($esTutorSidebar || $esPersonal): ?>
-            <a class="<?= ($titulo === 'Curso Laravel') ? 'activo' : '' ?>" href="/curso">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
-                <span>Curso Laravel</span>
-            </a>
         <?php endif; ?>
         <a class="<?= ($titulo === 'Perfil' || $titulo === 'Cambiar Password') ? 'activo' : '' ?>" href="/perfil">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

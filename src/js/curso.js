@@ -17,6 +17,16 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
   const LLAVE_VISTA = `${CURSO_CLAVE}-vista`;
 
   let hechas = new Set();
+  // Calificación de cada clase: 1 rojo, 2 amarillo, 3 verde. Cada color se guarda como otro "curso",
+  // así usa la misma tabla y API sin cambiar la base de datos.
+  const NIVELES = { 1: 'No entendí', 2: 'Más o menos', 3: 'Entendido' };
+  const claveNivel = (nivel) => `${CURSO_CLAVE}_nivel${nivel}`;
+  const niveles = new Map(); // clase -> nivel
+  const guardando = new Set();
+  let filtro = 0;
+  // «Me servirá a futuro» es aparte del color: una clase puede tener los dos
+  const CLAVE_FUTURO = `${CURSO_CLAVE}_futuro`;
+  const futuro = new Set();
   let ultima = 0; // última clase marcada (viene del servidor, igual en todos los dispositivos)
   let vista = 'lista';
   try {
@@ -34,11 +44,22 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
   };
 
   // Al abrir o recargar la página se lee el avance del servidor (sin caché)
+  async function leer(curso) {
+    const r = await fetch(`/api/curso/progreso?curso=${encodeURIComponent(curso)}&_=${Date.now()}`, { cache: 'no-store' });
+    const json = await r.json();
+    if (!r.ok || !Array.isArray(json.clases)) throw new Error('respuesta');
+    return json;
+  }
+
   async function cargarDelServidor() {
     try {
-      const r = await fetch(`/api/curso/progreso?curso=${encodeURIComponent(CURSO_CLAVE)}&_=${Date.now()}`, { cache: 'no-store' });
-      const json = await r.json();
-      if (!r.ok || !Array.isArray(json.clases)) throw new Error('respuesta');
+      const [json, guardadas, ...porNivel] = await Promise.all(
+        [CURSO_CLAVE, CLAVE_FUTURO, claveNivel(1), claveNivel(2), claveNivel(3)].map(leer),
+      );
+      futuro.clear();
+      guardadas.clases.forEach((n) => futuro.add(n));
+      niveles.clear();
+      porNivel.forEach((j, i) => j.clases.forEach((n) => niveles.set(n, i + 1)));
       hechas = new Set(json.clases);
       ultima = hechas.has(+json.ultima) ? +json.ultima : 0;
       render();
@@ -80,6 +101,23 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     } else {
       label.append(el('span', 'curso-titulo', titulo), el('span', 'curso-dur', duracion));
     }
+    const caja = el('span', 'curso-niveles');
+    Object.entries(NIVELES).forEach(([nivel, nombre]) => {
+      const b = el('button', `curso-nivel n${nivel}`);
+      b.type = 'button';
+      b.dataset.n = n;
+      b.dataset.nivel = nivel;
+      b.title = nombre;
+      b.setAttribute('aria-label', `Clase ${n}: ${nombre}`);
+      caja.append(b);
+    });
+    const estrella = el('button', 'curso-futuro', '★');
+    estrella.type = 'button';
+    estrella.dataset.n = n;
+    estrella.title = 'Me servirá a futuro';
+    estrella.setAttribute('aria-label', `Clase ${n}: me servirá a futuro`);
+    caja.append(estrella);
+    label.append(caja);
     return label;
   }
 
@@ -134,6 +172,22 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     app.querySelectorAll('label[data-n]').forEach((l) => {
       l.classList.toggle('hecha', hechas.has(+l.dataset.n));
       l.classList.toggle('ultima', +l.dataset.n === ultima);
+      const n = +l.dataset.n;
+      l.hidden = filtro !== 0 && !(filtro === 4 ? futuro.has(n) : niveles.get(n) === filtro);
+    });
+    app.querySelectorAll('.curso-nivel').forEach((b) => {
+      b.setAttribute('aria-pressed', String(niveles.get(+b.dataset.n) === +b.dataset.nivel));
+    });
+    app.querySelectorAll('.curso-futuro').forEach((b) => {
+      b.setAttribute('aria-pressed', String(futuro.has(+b.dataset.n)));
+    });
+    app.querySelectorAll('.curso-seccion').forEach((s) => {
+      s.hidden = !s.querySelector('label[data-n]:not([hidden])');
+    });
+    document.querySelectorAll('[data-cuenta]').forEach((c) => {
+      c.textContent = +c.dataset.cuenta === 4
+        ? futuro.size
+        : [...niveles.values()].filter((v) => v === +c.dataset.cuenta).length;
     });
   }
 
@@ -154,6 +208,58 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     }
   });
 
+  // Tocar un color califica la clase (y la marca como vista); tocarlo otra vez quita la calificación
+  app.addEventListener('click', async (e) => {
+    const boton = e.target.closest('.curso-nivel');
+    if (!boton) return;
+    const n = +boton.dataset.n;
+    if (guardando.has(n)) return;
+    guardando.add(n);
+    const antes = niveles.get(n);
+    const nuevo = antes === +boton.dataset.nivel ? undefined : +boton.dataset.nivel;
+    if (nuevo) niveles.set(n, nuevo); else niveles.delete(n);
+    const marcarVista = Boolean(nuevo) && !hechas.has(n);
+    if (marcarVista) { hechas.add(n); ultima = n; }
+    render();
+
+    const enviar = (curso, vista) => post('/api/curso/clase', { curso, clase: n, vista })
+      .catch(() => ({ ok: false }));
+    const envios = [];
+    if (antes) envios.push(enviar(claveNivel(antes), '0'));
+    if (nuevo) envios.push(enviar(claveNivel(nuevo), '1'));
+    if (marcarVista) envios.push(enviar(CURSO_CLAVE, '1'));
+    const respuestas = await Promise.all(envios);
+    guardando.delete(n);
+    if (respuestas.some((r) => !r.ok)) {
+      toast('No se guardó en el servidor. Revisa tu conexión.', true);
+      cargarDelServidor(); // muestra lo que realmente quedó guardado
+    }
+  });
+
+  app.addEventListener('click', async (e) => {
+    const boton = e.target.closest('.curso-futuro');
+    if (!boton) return;
+    const n = +boton.dataset.n;
+    const marcar = !futuro.has(n);
+    if (marcar) futuro.add(n); else futuro.delete(n);
+    actualizar();
+    const r = await post('/api/curso/clase', { curso: CLAVE_FUTURO, clase: n, vista: marcar ? '1' : '0' })
+      .catch(() => ({ ok: false }));
+    if (!r.ok) {
+      toast('No se guardó en el servidor. Revisa tu conexión.', true);
+      cargarDelServidor();
+    }
+  });
+
+  const botonesFiltro = document.querySelectorAll('[data-filtro]');
+  botonesFiltro.forEach((b) => {
+    b.addEventListener('click', () => {
+      filtro = +b.dataset.filtro;
+      botonesFiltro.forEach((x) => x.classList.toggle('activo', x === b));
+      actualizar();
+    });
+  });
+
   botonesVista.forEach((b) => {
     b.addEventListener('click', () => {
       vista = b.dataset.vista;
@@ -168,8 +274,16 @@ import { CURSO_CLAVE, CURSO_SECCIONES } from './modules/curso-datos.js';
     if (btnReiniciar.dataset.armado) {
       btnReiniciar.textContent = 'Reiniciar';
       delete btnReiniciar.dataset.armado;
-      post('/api/curso/reiniciar', { curso: CURSO_CLAVE }).then((r) => {
-        if (r.ok) { hechas.clear(); ultima = 0; render(); } else toast('No se pudo reiniciar en el servidor.', true);
+      // Borra las clases vistas, los colores y las estrellas
+      Promise.all([CURSO_CLAVE, CLAVE_FUTURO, claveNivel(1), claveNivel(2), claveNivel(3)].map(
+        (curso) => post('/api/curso/reiniciar', { curso }).catch(() => ({ ok: false })),
+      )).then((respuestas) => {
+        if (respuestas.every((r) => r.ok)) {
+          hechas.clear(); niveles.clear(); futuro.clear(); ultima = 0; render();
+        } else {
+          toast('No se pudo reiniciar en el servidor.', true);
+          cargarDelServidor();
+        }
       });
       return;
     }

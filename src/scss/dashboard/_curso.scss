@@ -115,7 +115,7 @@
 // Vista en lista: una clase por fila
 .curso-lista .curso-clase {
   display: grid;
-  grid-template-columns: auto 2.4em 1fr auto;
+  grid-template-columns: auto 2.4em 1fr auto auto;
   align-items: center;
   gap: 1rem;
   padding: 0.7rem 1.4rem;
@@ -194,5 +194,50 @@
 
   &[hidden] {
     display: none;
+  }
+}
+
+// Calificación por colores de cada clase
+.curso-niveles {
+  display: inline-flex;
+  gap: 0.5rem;
+}
+
+.curso-seccion .curso-nivel {
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid var(--color);
+  background: transparent;
+  cursor: pointer;
+
+  &.n1 { --color: #dc2626; }
+  &.n2 { --color: #eab308; }
+  &.n3 { --color: #16a34a; }
+
+  &[aria-pressed='true'] {
+    background: var(--color);
+  }
+}
+
+// display propio de filas y chips: hay que respetar [hidden] al filtrar
+#curso-app [hidden] {
+  display: none;
+}
+
+.curso-seccion .curso-futuro {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.45;
+  font-size: 2.2rem;
+  line-height: 1;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: #f59e0b;
+    opacity: 1;
   }
 }
