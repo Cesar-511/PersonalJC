@@ -70,7 +70,8 @@ class LoginController
                         $esPersonal = $esTutor && ($encontrado->nivel ?? 'tutoria') === 'personal';
                         $_SESSION['rol'] = $esPersonal ? 'personal' : ($esTutor ? 'tutor' : 'tutelado');
                         $_SESSION['login'] = true;
-                        header('Location: ' . ($esPersonal ? '/personal' : ($esTutor ? '/dashboard' : '/mis-tareas')));
+                        // Tutor y personal empiezan en los retos; el tutelado, en sus tareas
+                        header('Location: ' . ($esTutor ? rutaRetoHoy() : '/mis-tareas'));
                         exit;
                     }
                     $intento->fallar();

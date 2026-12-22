@@ -22,6 +22,20 @@ $homeHref = $esTutorSidebar ? '/dashboard' : ($esPersonal ? '/personal' : '/mis-
     </div>
 
     <nav class="sidebar-nav">
+        <?php if ($esTutorSidebar || $esPersonal): ?>
+            <?php
+            // Días de cada reto según el horario (includes/semana.php)
+            $semanaSidebar = require __DIR__ . '/../../includes/semana.php';
+            $diasCortos = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 => 'Sáb', 0 => 'Dom'];
+            ?>
+            <?php foreach (require __DIR__ . '/../../includes/retos.php' as $claveReto => $nombreReto): ?>
+                <?php $diasReto = implode(' y ', array_intersect_key($diasCortos, array_flip(array_keys($semanaSidebar, $claveReto, true)))); ?>
+                <a class="<?= ($titulo === $nombreReto) ? 'activo' : '' ?>" href="/<?= s($claveReto) ?>">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2 2M9 2h6"/></svg>
+                    <span><?= s($nombreReto) ?><?php if ($diasReto !== ''): ?><small class="sidebar-dias"><?= s($diasReto) ?></small><?php endif; ?></span>
+                </a>
+            <?php endforeach; ?>
+        <?php endif; ?>
         <?php if ($esTutorSidebar): ?>
             <a class="<?= ($titulo === 'Tareas') ? 'activo' : '' ?>" href="/dashboard">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 10h8M8 14h5"/></svg>
@@ -66,18 +80,6 @@ $homeHref = $esTutorSidebar ? '/dashboard' : ($esPersonal ? '/personal' : '/mis-
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.7 2.7 3 6 3s6-1.3 6-3v-5"/></svg>
                 <span>Curso Laravel</span>
             </a>
-            <?php
-            // Días de cada reto según el horario (includes/semana.php)
-            $semanaSidebar = require __DIR__ . '/../../includes/semana.php';
-            $diasCortos = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 => 'Sáb', 0 => 'Dom'];
-            ?>
-            <?php foreach (require __DIR__ . '/../../includes/retos.php' as $claveReto => $nombreReto): ?>
-                <?php $diasReto = implode(' y ', array_intersect_key($diasCortos, array_flip(array_keys($semanaSidebar, $claveReto, true)))); ?>
-                <a class="<?= ($titulo === $nombreReto) ? 'activo' : '' ?>" href="/<?= s($claveReto) ?>">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14" r="8"/><path d="M12 10v4l2 2M9 2h6"/></svg>
-                    <span><?= s($nombreReto) ?><?php if ($diasReto !== ''): ?><small class="sidebar-dias"><?= s($diasReto) ?></small><?php endif; ?></span>
-                </a>
-            <?php endforeach; ?>
         <?php endif; ?>
         <a class="<?= ($titulo === 'Perfil' || $titulo === 'Cambiar Password') ? 'activo' : '' ?>" href="/perfil">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

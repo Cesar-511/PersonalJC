@@ -147,3 +147,11 @@ function vite_script($archivo)
 
     return '<script type="module" src="/build/' . s($file) . '"></script>';
 }
+
+// Reto que toca hoy según includes/semana.php (hora de Bolivia); los días sin reto, Tabata
+function rutaRetoHoy(): string
+{
+    $semana = require __DIR__ . '/semana.php';
+    $hoy = (int) (new DateTime('now', new DateTimeZone('America/La_Paz')))->format('w');
+    return '/' . ($semana[$hoy] ?? 'tabata');
+}
