@@ -9,4 +9,5 @@ return [
     'reto3' => 'Reto Tren Superior',
     'cardio' => 'Reto Cardio',
     'reto5' => 'Reto Abdominales',
+    'salsa' => 'Curso Salsa',
 ];

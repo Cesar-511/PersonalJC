@@ -20,6 +20,11 @@ $etiqueta = fn(int $dia, string $id, string $nombre) => "Día {$dia}" . (($texto
                 <b>⏱ Tabata</b>
             </a>
         <?php endif; ?>
+        <?php if (isset($retos['salsa'])): ?>
+            <a class="libre<?= $clave === 'salsa' ? ' activo' : '' ?>" href="/salsa"<?= $clave === 'salsa' ? ' aria-current="page"' : '' ?>>
+                <b>💃 Salsa</b>
+            </a>
+        <?php endif; ?>
     </nav>
 
     <div class="tarjeta tabata-resumen">
